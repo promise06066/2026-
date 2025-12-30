@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>365天夢想儲蓄本 - 進階版</title>
+    <style>
+        :root {
+            --primary-color: #a8dadc;
+            --secondary-color: #457b9d;
+            --accent-color: #e63946;
+            --extra-color: #f4a261;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #1d3557;
+        }
+
+        body {
+            font-family: 'Segoe UI', "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { max-width: 1000px; width: 100%; }
+
+        header { text-align: center; margin-bottom: 25px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .stat-label { font-size: 0.85rem; color: #666; margin-bottom: 5px; }
+        .stat-value { font-size: 1.4rem; font-weight: bold; color: var(--secondary-color); }
+        .extra-value { color: var(--extra-color); }
+
+        /* 額外存款輸入區 */
+        .extra-input-area {
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 2px dashed var(--extra-color);
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .input-money { width: 100px; }
+        .input-source { width: 180px; }
+
+        .btn-add {
+            background-color: var(--extra-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* 歷史紀錄列表 */
+        .history-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95rem;
+        }
+
+        .btn-del {
+            color: var(--accent-color);
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 0.8rem;
+        }
+
+        /* 365格子 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+            gap: 10px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #f0f0f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            background: #fff;
+        }
+
+        .day-cell.completed { background-color: var(--primary-color); color: white; border-color: transparent; }
+
+        .progress-bar-bg {
+            background: #e9ecef;
+            border-radius: 20px;
+            height: 20px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #81b29a, #a8dadc);
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        .btn-reset { margin-top: 40px; padding: 10px; background: #eee; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>✨ 365天夢想儲蓄本</h1>
+        <p>每一筆紀錄，都是未來的禮物</p>
+    </header>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">挑戰累積</div>
+            <div id="challenge-amount" class="stat-value">$0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">額外存入</div>
+            <div id="extra-total" class="stat-value extra-value">$0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">總儲蓄額</div>
+            <div id="total-amount" class="stat-value" style="color: #2a9d8f;">$0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">完成進度</div>
+            <div id="percent" class="stat-value">0%</div>
+        </div>
+    </div>
+
+    <div class="extra-input-area">
+        <strong>💰 額外存錢：</strong>
+        <input type="number" id="extra-money" class="input-money" placeholder="金額">
+        <input type="text" id="extra-source" class="input-source" placeholder="來源（如：獎金）">
+        <button class="btn-add" onclick="saveExtra()">存入紀錄</button>
+    </div>
+
+    <div class="progress-bar-bg">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+
+    <div class="history-section">
+        <h3>📝 額外存款歷史</h3>
+        <div id="history-list">
+            </div>
+    </div>
+
+    <center><button class="btn-reset" onclick="resetAll()">重置所有數據</button></center>
+</div>
+
+<script>
+    let completedData = JSON.parse(localStorage.getItem('save365_days')) || [];
+    let extraRecords = JSON.parse(localStorage.getItem('save365_extra_list')) || [];
+
+    function init() {
+        renderGrid();
+        renderHistory();
+        updateStats();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 365; i++) {
+            const cell = document.createElement('div');
+            cell.className = `day-cell ${completedData.includes(i) ? 'completed' : ''}`;
+            cell.innerHTML = `<span class="day-num">${i}</span><span class="day-amount">$${i}</span>`;
+            cell.onclick = () => {
+                if(completedData.includes(i)) completedData = completedData.filter(d => d !== i);
+                else completedData.push(i);
+                localStorage.setItem('save365_days', JSON.stringify(completedData));
+                init();
+            };
+            grid.appendChild(cell);
+        }
+    }
+
+    function saveExtra() {
+        const money = parseFloat(document.getElementById('extra-money').value);
+        const source = document.getElementById('extra-source').value || '未分類收入';
+        if (isNaN(money) || money <= 0) return alert('請輸入正確金額');
+
+        const newRecord = {
+            id: Date.now(),
+            amount: money,
+            source: source,
+            date: new Date().toLocaleDateString()
+        };
+
+        extraRecords.push(newRecord);
+        localStorage.setItem('save365_extra_list', JSON.stringify(extraRecords));
+        document.getElementById('extra-money').value = '';
+        document.getElementById('extra-source').value = '';
+        init();
+    }
+
+    function deleteExtra(id) {
+        if(!confirm('要刪除此筆紀錄嗎？')) return;
+        extraRecords = extraRecords.filter(r => r.id !== id);
+        localStorage.setItem('save365_extra_list', JSON.stringify(extraRecords));
+        init();
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        list.innerHTML = extraRecords.length === 0 ? '<p style="color:#999">尚無紀錄</p>' : '';
+        extraRecords.slice().reverse().forEach(r => {
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            item.innerHTML = `
+                <span>📅 ${r.date} - <b>${r.source}</b></span>
+                <span>$${r.amount.toLocaleString()} <button class="btn-del" onclick="deleteExtra(${r.id})">刪除</button></span>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    function updateStats() {
+        const challengeSum = completedData.reduce((a, b) => a + b, 0);
+        const extraSum = extraRecords.reduce((a, b) => a + b.amount, 0);
+        const total = challengeSum + extraSum;
+        const percent = ((completedData.length / 365) * 100).toFixed(1);
+
+        document.getElementById('challenge-amount').innerText = `$${challengeSum.toLocaleString()}`;
+        document.getElementById('extra-total').innerText = `$${extraSum.toLocaleString()}`;
+        document.getElementById('total-amount').innerText = `$${total.toLocaleString()}`;
+        document.getElementById('percent').innerText = `${percent}%`;
+        document.getElementById('progress-bar').style.width = `${percent}%`;
+    }
+
+    function resetAll() {
+        if (confirm('警告：這將會永久刪除所有挑戰與歷史紀錄！')) {
+            localStorage.clear();
+            completedData = [];
+            extraRecords = [];
+            init();
+        }
+    }
+
+    init();
+</script>
+
+</body>
+</html>
